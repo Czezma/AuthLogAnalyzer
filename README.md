@@ -62,3 +62,23 @@ Run the program:
 ```
 
 *(On Windows PowerShell, run `.\sentinel.exe`.)* 
+
+## Known Limitations
+
+Sentinel is a focused learning project, and its scope is deliberately narrow:
+
+- **Password-based SSH events only.** The parser recognizes `Failed password for` and `Accepted password for` lines. Other events, including key-based logins (`Accepted publickey`), are skipped.
+- **IPv4 only.** Log lines with IPv6 source addresses fail validation and are skipped.
+- **No time window.** Failures are counted across the entire file, so 3 failures in one minute and 3 failures spread over a month look the same.
+- **Syslog-style timestamps expected.** The timestamp is taken from the first 15 characters of each line. Other formats (such as ISO 8601) still parse, but the timestamp field won't be meaningful.
+- **No login correlation.** Accepted logins are counted per IP but not linked to earlier failures, so a successful login after repeated failures isn't flagged.
+- **Whole file loaded into memory.** This is fine for typical logs but not designed for very large files.
+- **Thresholds are set manually.** The user enters both thresholds at runtime, and an IP is flagged when its count reaches the threshold.
+
+## Future Improvements
+
+- Time-windowed detection (for example, N failures within M minutes)
+- Flagging a successful login that follows repeated failures
+- IPv6 and public-key authentication support
+- Sorting flagged IPs by severity in the report
+- Automated tests for the parser and analyzer
