@@ -47,17 +47,17 @@ int getPositiveIntegerInput(std::string prompt) {
 
 /* Prints a bar of equal signs
    for formatting purposes. */
-void printBar(int width) {
+void printBar(int width, std::ostream& out) {
 
-    std::cout << std::string(width, '=') << std::endl;
+    out << std::string(width, '=') << std::endl;
 }
 
 // Centers text within width characters.
-void centerText(std::string text, int width) {
+void centerText(std::string text, int width, std::ostream& out) {
 
     // Width cannot be less than zero.
     if (width < 0) {
-        std::cout << "Width cannot be less than 0. Please try again.\n";
+        out << "Width cannot be less than 0. Please try again.\n";
 
         return;
     }
@@ -72,7 +72,7 @@ void centerText(std::string text, int width) {
     }
 
     // Print out the result: print the whitespace "padding" amount of times.
-    std::cout << std::string(padding, ' ') << text << std::endl;
+    out << std::string(padding, ' ') << text << std::endl;
 }
 
 // Displays the main menu text.

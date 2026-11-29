@@ -2,6 +2,7 @@
 #include "log_reader.h"
 #include "log_parser.h"
 #include "log_analyzer.h"
+#include "report_generator.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -16,6 +17,7 @@ int main() {
         std::string logFileName;
 
         // Display the program name.
+        std::cout << std::endl;
         printBar(50);
         centerText("SENTINEL - Authentication Log Analyzer", 50);
         printBar(50);
@@ -59,8 +61,6 @@ int main() {
                             break;
                         }
 
-                        std::cout << "Parsed " << entries.size() << " of " << logLines.size() << " entries.\n";
-
                         // Gather the threshold criteria for log analysis. 
                         int failureThreshold = getPositiveIntegerInput("Please enter the failure threshold.\n");
                         int usernameThreshold = getPositiveIntegerInput("Please enter the attempted usernames threshold.\n");
@@ -68,51 +68,35 @@ int main() {
                         // Analyze valid entries for brute-force and username enumeration, then store the report.
                         AnalysisReport report = analyzeLogs(entries, failureThreshold, usernameThreshold);
 
-                        // Display the analysis summary.
-                        std::cout << std::endl;
-                        printBar(50);
-                        centerText("Log Analysis Summary/Report", 50);
-                        printBar(50);
+                        // Write the report.
+                        writeReport(std::cout, report, logFileName, static_cast<int>(entries.size()), static_cast<int>(logLines.size()));
 
-                        std::cout << "\n" << report.totalFailedLogins << " failed logins, " 
-                                  << report.totalAcceptedLogins << " accepted logins, and " 
-                                  << report.uniqueIPsSeen << " unique IPs identified.\n\n";
+                        std::string saveToFileChoice, saveFileName;
 
-                        // Display the suspicious activity
-                        printBar(50);
-                        centerText("Suspicious Activity Report", 50);
-                        printBar(50);
-                        std::cout << std::endl;
+                        std::cout << "Save the report to a file? (y/n): ";
+                        std::getline(std::cin, saveToFileChoice);
 
-                        if (report.flaggedIPs.empty()) { std::cout << "No suspicious activity detected.\n"; }
+                        if (saveToFileChoice == "y" || saveToFileChoice == "Y" ) {
 
-                        for (const IPStats& ipStat : report.flaggedIPs) {
-
-                            std::cout << "Source IP (" << ipStat.ip << ") | " 
-                                      << ipStat.failedLoginCount << " failed logins | " 
-                                      << ipStat.acceptedLoginCount << " accepted logins.\n";
-
-                            if (ipStat.bruteForce) { std::cout << "Alert: BRUTE FORCE\n"; }
-
-                            if (ipStat.tooManyUsernames) { std::cout << "Alert: USERNAME ENUMERATION / SPRAYING\n"; }
-
-                            if (!ipStat.uniqueUsernames.empty()) {
-
-                                std::cout << "Usernames used: ";
-
-                                for (const std::string& user : ipStat.uniqueUsernames) {
-
-                                    std::cout << user << ", ";
-                                }
-
-                                std::cout << std::endl;
+                            std::cout << "Please enter the file name to save to: ";
+                            std::getline(std::cin, saveFileName);
+                            
+                            if (saveFileName.empty()) { 
+                                
+                                std::cout << "Save file name cannot be empty. Please try again.\n"; 
+                                break;
                             }
+                            
+                            // If the save report is successful,
+                            if (saveReportToFile(saveFileName, report, logFileName, static_cast<int>(entries.size()), static_cast<int>(logLines.size()))) {
+                                
+                                std::cout << "\nReport has been successfully saved to " << saveFileName << ".\n\n";
+                            } else {
 
-                            std::cout << std::endl;
+                                std::cout << "\nReport failed to save to " << saveFileName << ". Please try again.\n\n";
+                            }
                         }
 
-                        printBar(50);
-                        std::cout << std::endl;
                         break;
                     }
                 }
