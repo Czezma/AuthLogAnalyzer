@@ -1,6 +1,7 @@
 #include "utilities.h"
 #include "log_reader.h"
 #include "log_parser.h"
+#include "log_analyzer.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -52,17 +53,66 @@ int main() {
                         // Holds the valid entries
                         std::vector<LogEntry> entries = parseLogLines(logLines);
 
-                        // Going through each line,
-                        for (const LogEntry& entry : entries) {
+                        if (entries.empty()) {
 
-                            // Convert AuthClass enum to str and print each component of the log to screen.
-                            std::cout << entry.timestamp << " " << entry.username 
-                                      << " " << statusToString(entry.status) << " " 
-                                      << entry.ipAddress << " " 
-                                      << entry.port << "\n";
+                            std::cout << "The list of valid entries is empty. Please try again.\n";
+                            break;
                         }
-                        
+
                         std::cout << "Parsed " << entries.size() << " of " << logLines.size() << " entries.\n";
+
+                        // Gather the threshold criteria for log analysis. 
+                        int failureThreshold = getPositiveIntegerInput("Please enter the failure threshold.\n");
+                        int usernameThreshold = getPositiveIntegerInput("Please enter the attempted usernames threshold.\n");
+
+                        // Analyze valid entries for brute-force and username enumeration, then store the report.
+                        AnalysisReport report = analyzeLogs(entries, failureThreshold, usernameThreshold);
+
+                        // Display the analysis summary.
+                        std::cout << std::endl;
+                        printBar(50);
+                        centerText("Log Analysis Summary/Report", 50);
+                        printBar(50);
+
+                        std::cout << "\n" << report.totalFailedLogins << " failed logins, " 
+                                  << report.totalAcceptedLogins << " accepted logins, and " 
+                                  << report.uniqueIPsSeen << " unique IPs identified.\n\n";
+
+                        // Display the suspicious activity
+                        printBar(50);
+                        centerText("Suspicious Activity Report", 50);
+                        printBar(50);
+                        std::cout << std::endl;
+
+                        if (report.flaggedIPs.empty()) { std::cout << "No suspicious activity detected.\n"; }
+
+                        for (const IPStats& ipStat : report.flaggedIPs) {
+
+                            std::cout << "Source IP (" << ipStat.ip << ") | " 
+                                      << ipStat.failedLoginCount << " failed logins | " 
+                                      << ipStat.acceptedLoginCount << " accepted logins.\n";
+
+                            if (ipStat.bruteForce) { std::cout << "Alert: BRUTE FORCE\n"; }
+
+                            if (ipStat.tooManyUsernames) { std::cout << "Alert: USERNAME ENUMERATION / SPRAYING\n"; }
+
+                            if (!ipStat.uniqueUsernames.empty()) {
+
+                                std::cout << "Usernames used: ";
+
+                                for (const std::string& user : ipStat.uniqueUsernames) {
+
+                                    std::cout << user << ", ";
+                                }
+
+                                std::cout << std::endl;
+                            }
+
+                            std::cout << std::endl;
+                        }
+
+                        printBar(50);
+                        std::cout << std::endl;
                         break;
                     }
                 }

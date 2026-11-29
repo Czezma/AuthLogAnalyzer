@@ -31,6 +31,20 @@ int getIntegerInput(std::string prompt) {
     }
 }
 
+/* Input validation specifically for positive ints. */
+int getPositiveIntegerInput(std::string prompt) {
+
+    // Keep asking until int is positive.
+    while (true) {
+       int value = getIntegerInput(prompt);
+
+       if (value > 0)
+        return value;
+       else 
+        std::cout << "Please enter a number greater than 0.\n";
+    }
+}
+
 /* Prints a bar of equal signs
    for formatting purposes. */
 void printBar(int width) {

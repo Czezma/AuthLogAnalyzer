@@ -8,6 +8,9 @@
 // Main menu choice input validation.
 int getIntegerInput(std::string prompt);
 
+// Input validation specifically for positive ints.
+int getPositiveIntegerInput(std::string prompt);
+
 // Prints a bar of equal signs
 // for formatting purposes.
 void printBar(int width);
