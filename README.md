@@ -17,7 +17,7 @@ The sample data is fabricated and does not contain real authentication records.
 - [x] Modular function organization
 - [x] Authentication log file reading
 - [x] Log entry parsing
-- [ ] Failed login tracking
+- [x] Failed login tracking
 - [ ] IP-based login attempt analysis
 - [ ] Brute-force activity detection
 - [ ] Security report generation
